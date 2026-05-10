@@ -1,0 +1,51 @@
+import { auth, signOut } from "@/app/_lib/auth";
+import NavLink from "./navlink";
+import Image from "next/image";
+
+const navItems = [
+  { name: "Home", path: "/" },
+  { name: "About", path: "/about" },
+  { name: "Account", path: "/account" },
+  { name: "Users", path: "/users" },
+  { name: "Products", path: "/products" },
+];
+
+export default async function Navigation() {
+  const session = await auth();
+  const navs = [...navItems];
+
+  if (!session?.user) navs.push({ name: "Login", path: "/login" });
+
+  return (
+    <nav className="space-x-6">
+      <ul className="flex gap-4 items-center">
+        {navs.map(({ name, path }) => (
+          <NavLink key={name} name={name} path={path} />
+        ))}
+
+        {session?.user && (
+          <>
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/login" });
+              }}
+            >
+              <button>Logout</button>
+            </form>
+
+            <li>
+              <Image
+                src={session.user.image as string}
+                width={50}
+                height={50}
+                alt="user Image"
+                className="w-10 h-10 rounded-full"
+              />
+            </li>
+          </>
+        )}
+      </ul>
+    </nav>
+  );
+}
